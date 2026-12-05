@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.5](https://github.com/chrischall/realty-mcp/compare/v0.6.4...v0.6.5) (2026-12-05)
+
+
+### Bug Fixes
+
+* **deps:** bump cross-spawn ([#115](https://github.com/chrischall/realty-mcp/issues/115)) ([ae77738](https://github.com/chrischall/realty-mcp/commit/ae7773893d556c0bf29f57dcc11c850d34335ec5))
+
 ## [0.6.4](https://github.com/chrischall/realty-mcp/compare/v0.6.3...v0.6.4) (2026-10-16)
 
 
