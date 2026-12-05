@@ -15,7 +15,7 @@
     "release:core": "npm publish --workspace=@chrischall/realty-core"
   },
   "devDependencies": {
-    "@chrischall/mcp-utils": "^3.9.0",
+    "@chrischall/mcp-utils": "^3.13.0",
     "@fetchproxy/server": "^3.8.0",
     "@modelcontextprotocol/client": "^2.4.0",
     "@modelcontextprotocol/server": "^2.4.0",
