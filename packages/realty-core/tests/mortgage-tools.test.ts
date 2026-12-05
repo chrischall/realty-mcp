@@ -251,3 +251,55 @@ describe('toError (fleet-audit#1393)', () => {
     expect(JSON.stringify(res.content)).toContain('down_payment must not exceed home_price');
   });
 });
+
+describe('_meta + annotations options (centralization 2026-12, code-D §D.2)', () => {
+  // Consumers used to wrap `server` in a Proxy that rewrote registerTool's
+  // config just to attach `_meta.mint`; the registrars now take it directly.
+  const mint = { mint: { domain: 'home', intent: 'other', aliases: ['mortgage'] } };
+
+  it('passes _meta through on the mortgage tool', async () => {
+    h = await createTestHarness((server) =>
+      registerMortgageTool(server, { z, prefix: 'redfin', _meta: mint })
+    );
+    const t = (await h.client.listTools()).tools[0]!;
+    expect(t._meta).toEqual(mint);
+  });
+
+  it('passes _meta through on the affordability tool', async () => {
+    h = await createTestHarness((server) =>
+      registerAffordabilityTool(server, { z, prefix: 'zillow', _meta: mint })
+    );
+    const t = (await h.client.listTools()).tools[0]!;
+    expect(t._meta).toEqual(mint);
+  });
+
+  it('omits _meta when none is given (unchanged listing)', async () => {
+    h = await createTestHarness((server) =>
+      registerMortgageTool(server, { z, prefix: 'redfin' })
+    );
+    const t = (await h.client.listTools()).tools[0]!;
+    expect(t._meta).toBeUndefined();
+  });
+
+  it('merges annotation overrides key by key over the read-only defaults', async () => {
+    h = await createTestHarness((server) => {
+      registerMortgageTool(server, { z, prefix: 'a', annotations: { openWorldHint: true } });
+      registerAffordabilityTool(server, { z, prefix: 'a', annotations: { idempotentHint: false } });
+    });
+    const tools = (await h.client.listTools()).tools;
+    const m = tools.find((t) => t.name === 'a_calculate_mortgage')!;
+    const a = tools.find((t) => t.name === 'a_calculate_affordability')!;
+    expect(m.annotations).toEqual({
+      title: 'Calculate mortgage payment (local)',
+      readOnlyHint: true,
+      idempotentHint: true,
+      openWorldHint: true,
+    });
+    expect(a.annotations).toEqual({
+      title: 'Calculate max affordable home price',
+      readOnlyHint: true,
+      idempotentHint: false,
+      openWorldHint: false,
+    });
+  });
+});
