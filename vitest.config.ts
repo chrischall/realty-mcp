@@ -1,7 +1,5 @@
-import { defineConfig } from 'vitest/config';
+import { defineFleetConfig } from '@chrischall/mcp-utils/test/vitest';
 
-export default defineConfig({
-  test: {
-    include: ['packages/*/tests/**/*.test.ts'],
-  },
+export default defineFleetConfig({
+  include: ['packages/*/tests/**/*.test.ts'],
 });
