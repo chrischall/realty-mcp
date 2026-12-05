@@ -38,6 +38,7 @@ import { calculateAffordability, type AffordabilityInput } from './affordability
 import { MAX_LOAN_TERM_YEARS } from './calculator-bounds.js';
 import {
   jsonToolResult,
+  type ToolAnnotationsLike,
   type ToolResultLike,
   type ToolServerLike,
   type ZodLike,
@@ -72,6 +73,19 @@ export interface CalculatorToolOptions {
    * (no-deps invariant). Defaults to rethrowing the original error.
    */
   toError?: (err: unknown) => unknown;
+  /**
+   * Tool `_meta`, passed through verbatim — e.g. mcp-utils'
+   * `mintMeta('home')('other', aliases)` for the `_meta.mint` hint. Replaces
+   * the Proxy consumers wrapped `server` in to rewrite registerTool's config.
+   * Omitted from the registration when unset.
+   */
+  _meta?: Record<string, unknown>;
+  /**
+   * Annotation overrides, merged key by key over the read-only, closed-world
+   * defaults (`title` included), like mcp-utils' registrars. Pass only the
+   * key you change.
+   */
+  annotations?: Partial<ToolAnnotationsLike>;
 }
 
 /** Run `fn`, routing anything it throws through the consumer's `toError`. */
@@ -147,6 +161,14 @@ const READ_ONLY_LOCAL = {
   idempotentHint: true,
   openWorldHint: false,
 } as const;
+
+/** The registerTool config both registrars share: annotations + optional `_meta`. */
+function sharedConfig(opts: CalculatorToolOptions, title: string) {
+  return {
+    annotations: { title, ...READ_ONLY_LOCAL, ...opts.annotations },
+    ...(opts._meta ? { _meta: opts._meta } : {}),
+  };
+}
 
 /** The mortgage tool's zod input schema, built with the caller's `z`. */
 export function mortgageInputSchema(z: ZodLike): unknown {
@@ -224,7 +246,7 @@ export function registerMortgageTool(server: ToolServerLike, opts: MortgageToolO
     {
       title,
       description: opts.description ?? MORTGAGE_TOOL_DESCRIPTION,
-      annotations: { title, ...READ_ONLY_LOCAL },
+      ...sharedConfig(opts, title),
       inputSchema: mortgageInputSchema(opts.z),
     },
     (input: MortgageInput) => {
@@ -250,7 +272,7 @@ export function registerAffordabilityTool(
     {
       title,
       description: opts.description ?? AFFORDABILITY_TOOL_DESCRIPTION,
-      annotations: { title, ...READ_ONLY_LOCAL },
+      ...sharedConfig(opts, title),
       inputSchema: affordabilityInputSchema(opts.z),
     },
     (input: AffordabilityInput) =>

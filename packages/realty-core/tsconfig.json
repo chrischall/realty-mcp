@@ -1,9 +1,15 @@
 {
-  "extends": "../../tsconfig.base.json",
+  // The fleet build preset (src/ → dist/, NodeNext), plus what this
+  // published, dependency-free library needs on top: declarations for
+  // consumers, composite for `tsc -b`, no DOM lib, and the stricter checks.
+  "extends": "@chrischall/mcp-utils/tsconfig/base.json",
   "compilerOptions": {
-    "rootDir": "./src",
-    "outDir": "./dist",
+    "lib": ["ES2022"],
+    "noUncheckedIndexedAccess": true,
+    "verbatimModuleSyntax": true,
+    "resolveJsonModule": true,
+    "declaration": true,
+    "sourceMap": true,
     "composite": true
-  },
-  "include": ["src/**/*.ts"]
+  }
 }

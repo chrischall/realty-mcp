@@ -1,0 +1,10 @@
+{
+  // Typechecks the TESTS as well as the source (vitest never typechecks:
+  // fleet-audit #663). The build config's options, then the fleet test
+  // preset's noEmit / widened rootDir / src+tests include on top, so it can
+  // never change the published dist.
+  "extends": ["./tsconfig.json", "@chrischall/mcp-utils/tsconfig/test.json"],
+  "compilerOptions": {
+    "composite": false
+  }
+}

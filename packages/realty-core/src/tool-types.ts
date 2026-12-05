@@ -68,6 +68,7 @@ export interface ToolServerLike {
       description?: string;
       annotations?: ToolAnnotationsLike;
       inputSchema?: unknown;
+      _meta?: Record<string, unknown>;
     },
     // `any` args + result: the SDK types its callback against its own
     // CallToolResult union, which a dependency-free shape cannot name.
