@@ -43,7 +43,7 @@ has a sibling vitest in `packages/realty-core/tests/`.
 |---|---|
 | `npm test` | `npm run typecheck`, then vitest across all workspaces. Must stay green. |
 | `npm run build` | TS build for every workspace. |
-| `npm run typecheck` | `tsc -b` against `realty-core`, then `tsc -p packages/realty-core/tsconfig.check.json` (src **and** tests, no emit — vitest never typechecks). |
+| `npm run typecheck` | `tsc -b` against `realty-core`, then `tsc -p packages/realty-core/tsconfig.test.json` (the mcp-utils test preset: src **and** tests, no emit — vitest never typechecks). |
 | `npm test --workspace=@chrischall/realty-core` | Run just the core package's tests. |
 | `npm run release:core` | Manual publish of `@chrischall/realty-core` (rare — release-please normally owns this). Uses `publishConfig` from the package. |
 
@@ -58,8 +58,9 @@ and pure — there's no excuse for un-tested code. CI runs vitest on PRs.
 
 Mirrors fetchproxy / ofw-mcp: release-please opens a single combined
 release PR (linked-versions, `extra-files` propagation); merging it
-cuts one umbrella `v<x.y.z>` tag, which fires the publish job. Do not
-bump sub-package versions by hand — release-please owns lockstep.
+cuts one umbrella `v<x.y.z>` tag, which fires the publish job. Version
+ownership and the version-carrying files: see
+`chrischall/workflows` `docs/fleet-conventions.md`.
 
 **Root dependency bumps never ship.** `@chrischall/realty-core` has no
 runtime dependencies — everything in the root `package.json`
